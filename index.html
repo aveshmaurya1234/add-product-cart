@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product CRUD</title>
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+        body{
+            font-family:Arial;
+            background:#555;
+        }
+        main{
+            padding:20px;
+        }
+        .container{
+            background:#7f7e7e;
+            padding:20px;
+            border-radius:8px;
+            width:600px;
+            margin:auto;
+            margin-bottom:40px;
+        }
+        .group{
+            display:flex;
+            flex-direction:column;
+            margin-bottom:15px;
+        }
+        input,select{
+            padding:8px;
+            border-radius:5px;
+            border:1px solid #ccc;
+        }
+        button{
+            width: 100%;
+            padding:10px;
+            background:#ff9900;
+            border:none;
+            border-radius:5px;
+            color:#fff;
+            cursor:pointer;
+        }
+        button:hover{
+            background:#e68a00;
+        }
+
+        /* All Products cards */
+
+        .cards{
+            display:flex;
+            flex-wrap:wrap;
+            gap:20px;
+        }
+        .card{
+            width:280px;
+            background:#fff;
+            border-radius:8px;
+            overflow:hidden;
+            box-shadow:0 4px 12px rgba(0,0,0,0.2);
+        }
+        .card img{
+            width:100%;
+            height:180px;
+            object-fit:cover;
+        }
+        .card-content{
+            padding:15px;
+        }
+        .category{
+            color:orange;
+            font-size:14px;
+        }
+        .price{
+            color:green;
+            font-weight:bold;
+        }
+        .cardRemove{
+            margin-top:10px;
+            display:flex;
+            gap: 30px;
+            justify-content:space-between;
+        }
+        .cardRemove button:nth-child(2){
+            background:red;
+        }
+        .cardRemove button:nth-child(2):hover{
+            background:darkred;
+        }
+        @media(max-width:640px){
+            .container{
+                width:100%;
+            }
+            .card{
+                width:100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main>
+
+        <div class="container">
+            <form id="productForm">
+
+                <div class="group">
+                <label>Product Name</label>
+                <input type="text" id="name" placeholder="Enter product name" >
+                </div>
+
+                <div class="group">
+                    <label>Category</label>
+                    <select id="select" >
+                        <option value="">Select</option>
+                        <option>Electronics</option>
+                        <option>Groceries</option>
+                        <option>Fashion</option>
+                        <option>Home</option>
+                    </select>
+                </div>
+
+                <div class="group">
+                <label>Price</label>
+                <input type="number" id="price" placeholder="Enter price">
+                </div>
+
+                <div class="group">
+                <label>Quantity</label>
+                <input type="number" id="quantity"  placeholder="Enter quantity" >
+                </div>
+
+                <div class="group">
+                    <label>Image</label>
+                    <input type="text" id="image" placeholder="Enter Image URL">
+                </div>
+
+                <button type="submit">Save Product</button>
+
+            </form>
+        </div>
+
+        <div class="cards" id="cards"></div>
+
+    </main>
+
+    <script>
+        const form = document.getElementById("productForm");
+        const cards = document.getElementById("cards");
+
+        let editIndex = null;
+
+        function getProducts(){
+            let data = JSON.parse(localStorage.getItem("products"));
+            return Array.isArray(data) ? data : [];
+        }
+
+        function saveProducts(data){
+            localStorage.setItem("products", JSON.stringify(data));
+        }
+
+ 
+        function printData(){
+            const products = getProducts();
+            cards.innerHTML = "";
+
+            products.forEach((p,index)=>{
+                cards.innerHTML += `
+                    <div class="card">
+                        <img src="${p.image || 'https://via.placeholder.com/300'}">
+                        <div class="card-content">
+                            <h3>${p.name}</h3>
+                            <div>${p.select}</div>
+                            <div class="price">Price: ₹${p.price}</div>
+                            <div>Qty: ${p.quantity}</div>
+                            <div class="cardRemove">
+                                <button onclick="editProduct(${index})">Edit</button>
+                                <button onclick="removeProduct(${index})">Remove</button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        printData();
+
+
+        form.addEventListener("submit", function(e){
+            e.preventDefault();
+
+            const name = document.getElementById("name").value;
+            const select = document.getElementById("select").value;
+            const price = document.getElementById("price").value;
+            const quantity = document.getElementById("quantity").value;
+            const image = document.getElementById("image").value;
+
+            let products = getProducts();
+
+            const newProduct = {name,select,price,quantity,image};
+
+            if(editIndex !== null){
+                products[editIndex] = newProduct;
+                editIndex = null;
+            }else{
+                products.push(newProduct);
+            }
+
+            saveProducts(products);
+            form.reset();
+            printData();
+        });
+
+
+        function removeProduct(index){
+            let products = getProducts();
+            products.splice(index,1);
+            saveProducts(products);
+            printData();
+        }
+
+
+        function editProduct(index){
+            let products = getProducts();
+            let p = products[index];
+
+            document.getElementById("name").value = p.name;
+            document.getElementById("select").value = p.select;
+            document.getElementById("price").value = p.price;
+            document.getElementById("quantity").value = p.quantity;
+
+            editIndex = index;
+        }
+
+    </script>
+
+</body>
+</html>
