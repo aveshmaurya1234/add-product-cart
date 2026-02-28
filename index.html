@@ -16,9 +16,7 @@
             font-family:Arial;
             background:#555;
         }
-        main{
-            /* padding:20px; */
-        }
+     
         nav{
             position: fixed;
             top: 0;
@@ -30,6 +28,9 @@
             background-color: paleturquoise;
             z-index: 999;
         }
+        nav image h1{
+            font-weight: 600;
+        }
         nav .containt{
             list-style: none;
             display: flex;
@@ -37,6 +38,10 @@
             justify-content: center;
             gap: 20px;
             cursor: pointer;
+        }
+        nav .containt li{
+            font-weight: 600;
+            margin-right: 50px;
         }
 
         .container{
@@ -154,7 +159,7 @@
     <main>
          <nav>
             <div class="image">
-                <img src="" alt="">
+                <h2>E-commers</h2>
             </div>
             <div class="containt">
                 <li class="home">Home</li>
@@ -162,7 +167,7 @@
                 <li class="cart">Cart</li>
             </div>
             <div class="btn">
-                <i class="ri-shopping-cart-2-line"></i>
+                <i class="ri-shopping-cart-2-line" ></i>
             </div>
         </nav>
         
